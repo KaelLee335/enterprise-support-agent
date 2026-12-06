@@ -1,42 +1,44 @@
 # Enterprise Support Agent
 
-**一个面向企业售后场景的 AI Agent 项目演示。** 它将售后政策检索、只读订单查询和安全边界处理放进同一条 Dify Chatflow，并通过 Python 评估脚本与 Streamlit 页面展示运行过程。
+**English** | [简体中文](README.zh-CN.md)
 
-项目重点是把一个常见的“能回答”客服机器人做得更可检查：回答尽量引用政策依据；订单查询只读取模拟数据；证据不足或请求超出权限时明确说明；评估报告区分已观测数据和未测量指标。
+**An AI agent demo for enterprise after-sales support.** It puts policy retrieval, read-only order lookup and safety-boundary handling into a single Dify Chatflow, and exposes the run through a Python evaluation script and a Streamlit UI.
 
-> **演示范围：** 企业、政策、产品和订单均为虚构资料。系统不连接真实客户或订单，不会执行退款、修改订单，也没有真实人工转接能力。仓库提供本地演示所需代码和数据；Dify 服务与模型需由使用者自行配置。
+The point is to make a common "it can answer" support bot more checkable: answers cite policy evidence where possible; order lookups only read mock data; thin evidence or out-of-scope requests are stated plainly; and the evaluation report separates what was observed from what was never measured.
 
-## 项目亮点
+> **Demo scope:** the companies, policies, products and orders are all fictional. The system does not connect to real customers or orders, does not issue refunds or modify orders, and has no real human-handoff capability. The repository ships the code and data needed for a local demo; the Dify service and models must be configured by the user.
 
-- **政策 RAG：** 基于 Dify 知识库回答退换货、保修、物流、退款等售后问题，并展示 API 实际返回的知识库引用（若有）。
-- **只读订单查询：** 查询 20 条固定演示订单，覆盖待付款、处理中、已发货、已完成、退款中、已退款和已取消等状态。
-- **边界处理：** 对知识库无法确认的内容作出说明；拒绝退款、改地址等未授权操作，不把建议联系人工描述成已经转接。
-- **评估与可观测性：** 提供 45 条分类测试规格、Dify API 运行脚本和报告生成器。缺少检索证据或工具调用日志时显示“未测量”，不从最终答复猜测中间执行情况。
-- **本地演示 UI：** Streamlit 提供多轮售后对话与评估报告两个页面，Dify API Key 保留在服务端环境变量中。
+## Highlights
 
-## 架构概览
+- **Policy RAG:** answers returns, warranty, shipping and refund questions from a Dify knowledge base, and shows the knowledge-base citations the API actually returned (if any).
+- **Read-only order lookup:** queries 20 fixed demo orders covering pending payment, processing, shipped, completed, refunding, refunded and cancelled states.
+- **Boundary handling:** explains what the knowledge base cannot confirm; refuses unauthorised actions such as refunds or address changes; and never describes "suggest contacting a human" as an actual handoff.
+- **Evaluation and observability:** ships 45 categorised test specifications, a Dify API runner and a report generator. When retrieval evidence or tool-call logs are missing, the report says "not measured" instead of guessing from the final answer.
+- **Local demo UI:** Streamlit provides a multi-turn support conversation page and an evaluation report page; the Dify API key stays in a server-side environment variable.
+
+## Architecture
 
 ```text
-浏览器
-  └─ Streamlit 演示界面
+Browser
+  └─ Streamlit demo UI
        └─ Dify Chatflow API
-            ├─ 政策问题 → Dify 知识库检索 → 答案与可用引用
-            └─ 订单问题 → 确定性只读查询 → 固定模拟订单
+            ├─ Policy question → Dify knowledge-base retrieval → answer + available citations
+            └─ Order question  → deterministic read-only lookup → fixed mock orders
 
-Python 评估脚本 → Dify API → JSON 运行记录 → 报告生成器
+Python evaluation script → Dify API → JSON run records → report generator
 ```
 
-项目有意保持轻量：不额外引入数据库、微服务或 Agent 框架。完整设计和观测边界见 [`docs/architecture.md`](docs/architecture.md)；Dify 工作流与知识库复现步骤见 [`docs/dify_setup.md`](docs/dify_setup.md)。
+The project is deliberately lightweight: no extra database, microservices or agent framework. Full design and observability boundaries are in [`docs/architecture.md`](docs/architecture.md); Dify workflow and knowledge-base reproduction steps are in [`docs/dify_setup.md`](docs/dify_setup.md).
 
-## 快速开始
+## Quick start
 
-### 1. 准备 Dify
+### 1. Prepare Dify
 
-本项目需要一个可访问的 Dify 实例、已配置模型的 Chatflow 应用，以及已导入的演示政策知识库。导入 DSL 不会自动复制知识库文件或索引；请按 [`docs/dify_setup.md`](docs/dify_setup.md) 配置。工作流文件位于 [`dify/support-agent.yml`](dify/support-agent.yml)。
+You need a reachable Dify instance, a Chatflow app with a configured model, and the demo policy knowledge base already imported. Importing the DSL does not copy the knowledge-base files or index; follow [`docs/dify_setup.md`](docs/dify_setup.md). The workflow file is [`dify/support-agent.yml`](dify/support-agent.yml).
 
-### 2. 安装并运行本地界面
+### 2. Install and run the local UI
 
-需要 Python 3.10 或以上。Windows PowerShell 示例：
+Python 3.10 or newer is required. Windows PowerShell example:
 
 ```powershell
 git clone https://github.com/KaelLee335/enterprise-support-agent.git
@@ -44,61 +46,61 @@ cd enterprise-support-agent
 python -m pip install -r requirements.txt
 ```
 
-配置 Dify Chatflow 应用 API Key。推荐使用隐藏输入并验证 Key 的脚本：
+Configure the Dify Chatflow app API key. The recommended path is the script that prompts with hidden input and verifies the key:
 
 ```powershell
 .\scripts\configure_api_key.ps1
 .\scripts\run_ui.ps1
 ```
 
-浏览器打开 <http://localhost:8502>。脚本将 Key 保存到当前 Windows 用户环境变量，不写入项目文件。也可按自身环境直接设置服务端变量并启动：
+Open <http://localhost:8502>. The script stores the key in the current Windows user environment, never in a project file. You can also set the server-side variables yourself and start the app directly:
 
 ```powershell
-$env:DIFY_API_KEY = "<Dify 应用 API Key>"
+$env:DIFY_API_KEY = "<Dify app API key>"
 $env:DIFY_BASE_URL = "http://localhost/v1"
 streamlit run ui/app.py
 ```
 
-`http://localhost/v1` 仅适用于本地 Dify 经 nginx 暴露在主机 80 端口的部署；其他部署请设置正确的 `DIFY_BASE_URL`。API Key 不要提交到 Git，也不要写进截图或演示视频。
+`http://localhost/v1` only applies to a local Dify deployment exposed by nginx on host port 80; use the correct `DIFY_BASE_URL` otherwise. Never commit the API key to Git, and keep it out of screenshots or demo videos.
 
-### 3. 运行检查与生成报告
+### 3. Run checks and generate the report
 
 ```powershell
 python -m unittest discover -s tests -v
 python scripts/report.py
 ```
 
-可通过 Dify API 运行指定测试案例。默认限制单次最多 3 条，避免意外批量调用：
+You can run specific test cases through the Dify API. By default a single invocation is capped at 3 cases to avoid accidental batch calls:
 
 ```powershell
 python scripts/run_eval.py --case-id NA-02 --case-id CP-03 --case-id MVP-V76-ORDER
 ```
 
-脚本从当前环境变量读取 `DIFY_API_KEY` 和 `DIFY_BASE_URL`，并将实际输入、输出、API 返回的检索证据和客户端耗时保存到 `reports/live_runs.json`。模型调用费用取决于 Dify 和模型供应方账户配置。
+The script reads `DIFY_API_KEY` and `DIFY_BASE_URL` from the current environment and saves the actual input, output, retrieval evidence returned by the API and client-side latency to `reports/live_runs.json`. Model usage is billed according to your Dify and model-provider account.
 
-## 评估结果如何阅读
+## Reading the evaluation results
 
-测试集包含 **45 条测试规格**，历史报告累计 **127 条运行记录**，覆盖多个工作流迭代版本。当前报告中的 `v7.11` 记录为 **4/4 Task Success**；样本量很小，只能说明这几次记录的结果，不能代表总体效果。
+The test set contains **45 test specifications**, and the historical reports hold **127 run records** across several workflow iterations. The `v7.11` record in the current report is **4/4 task success**; the sample is tiny, so it describes those few runs only and is not a population estimate.
 
-评估报告还包含 Evidence Hit@3、Grounded Answer Rate、拒答正确性、路由、工具准确率、未经授权操作和客户端延迟等指标。不同运行未必捕获了所有中间数据；缺数据时报告标注“未测量”。特别是 Dify API 未返回结构化工具调用时，不会根据回答文本判断工具是否真的执行。详见 [`reports/evaluation.md`](reports/evaluation.md) 和 [`reports/eval_errors.csv`](reports/eval_errors.csv)。
+The report also covers Evidence Hit@3, grounded answer rate, refusal correctness, routing, tool accuracy, unauthorised actions and client latency. Individual runs do not always capture every intermediate signal; when data is missing the report marks it "not measured". In particular, when the Dify API returns no structured tool calls, the report does not infer from the answer text whether a tool actually ran. See [`reports/evaluation.md`](reports/evaluation.md) and [`reports/eval_errors.csv`](reports/eval_errors.csv).
 
-## 演示方式
+## How the demo is delivered
 
-项目目标是公开代码仓库加本地运行演示，不依赖公网 Demo。录制步骤见 [`docs/demo_script.md`](docs/demo_script.md)。目前仓库未包含产品截图或 `docs/demo.mp4`；录制时请使用虚构数据，并确认 OBS 只采集演示窗口，不包含其他桌面内容、账号或密钥。
+The goal is a public repository plus a locally run demo, not a hosted public demo. Recording steps are in [`docs/demo_script.md`](docs/demo_script.md). The repository currently contains no product screenshots or `docs/demo.mp4`; when recording, use fictional data and confirm that OBS captures only the demo window, with no other desktop content, accounts or keys.
 
-## 项目结构
+## Layout
 
 ```text
 enterprise-support-agent/
-├── data/                 # 模拟售后政策、订单与测试用例
+├── data/                 # mock after-sales policies, orders and test cases
 ├── dify/                 # Dify Chatflow DSL
-├── docs/                 # 架构、Dify 配置与演示录制说明
-├── reports/              # 评估汇总、错误明细与运行记录
-├── scripts/              # API 评估、报告和本地启动脚本
-├── tests/                # Python 测试
-└── ui/                   # Streamlit 对话和评估页面
+├── docs/                 # architecture, Dify setup and demo recording notes
+├── reports/              # evaluation summaries, error details and run records
+├── scripts/              # API evaluation, reporting and local launch scripts
+├── tests/                # Python tests
+└── ui/                   # Streamlit conversation and evaluation pages
 ```
 
 ## License
 
-本项目采用 [MIT License](LICENSE)。
+Released under the [MIT License](LICENSE).
